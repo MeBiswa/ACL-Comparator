@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACL Comparison Tool</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    header .logo {
+      font-size: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: #a0aec0;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* ── Controls bar ── */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .controls label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    .controls select,
+    .controls input[type="text"] {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      background: #fff;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .controls select:focus,
+    .controls input[type="text"]:focus {
+      border-color: #4299e1;
+    }
+
+    .controls input[type="text"] {
+      width: 220px;
+    }
+
+    .btn {
+      padding: 0.45rem 1.1rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #3182ce;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #2b6cb0; }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #2d3748;
+    }
+    .btn-secondary:hover { background: #cbd5e0; }
+
+    .btn-danger {
+      background: #fc8181;
+      color: #742a2a;
+    }
+    .btn-danger:hover { background: #f56565; }
+
+    /* ── Input panels ── */
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .panel-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .badge-blue  { background: #bee3f8; color: #2b6cb0; }
+    .badge-green { background: #c6f6d5; color: #276749; }
+
+    .panel-header .panel-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .panel textarea {
+      width: 100%;
+      height: 260px;
+      padding: 0.85rem 1rem;
+      border: none;
+      resize: vertical;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #2d3748;
+      background: #f7fafc;
+      outline: none;
+    }
+
+    .panel textarea::placeholder {
+      color: #a0aec0;
+    }
+
+    .panel-footer {
+      padding: 0.5rem 1rem;
+      background: #f7fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.75rem;
+      color: #718096;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── Compare button row ── */
+    .compare-row {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .btn-compare {
+      padding: 0.65rem 2.5rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      background: #2b6cb0;
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-compare:hover  { background: #2c5282; }
+    .btn-compare:active { transform: scale(0.97); }
+
+    /* ── Results section ── */
+    .results {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f7fafc;
+    }
+
+    .results-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .results-tabs {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .tab-btn {
+      padding: 0.3rem 0.85rem;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #4a5568;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: #3182ce;
+      color: #fff;
+      border-color: #3182ce;
+    }
+
+    /* Summary stats */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .stat-card {
+      background: #fff;
+      padding: 0.85rem 1rem;
+      text-align: center;
+    }
+
+    .stat-card .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.72rem;
+      color: #718096;
+      margin-top: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-added   { color: #38a169; }
+    .stat-removed { color: #e53e3e; }
+    .stat-changed { color: #d69e2e; }
+    .stat-same    { color: #3182ce; }
+
+    /* Diff table */
+    .diff-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .diff-table thead th {
+      background: #edf2f7;
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #4a5568;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .diff-table tbody tr {
+      border-bottom: 1px solid #f0f4f8;
+      transition: background 0.1s;
+    }
+
+    .diff-table tbody tr:hover {
+      background: #f7fafc;
+    }
+
+    .diff-table tbody td {
+      padding: 0.55rem 1rem;
+      vertical-align: middle;
+    }
+
+    /* Row status colors */
+    .row-added   { background: #f0fff4; }
+    .row-removed { background: #fff5f5; }
+    .row-changed { background: #fffff0; }
+    .row-same    { background: #fff; }
+
+    .row-added:hover   { background: #e6ffed; }
+    .row-removed:hover { background: #ffe0e0; }
+    .row-changed:hover { background: #fefce8; }
+
+    /* Status pill */
+    .status-pill {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .pill-added   { background: #c6f6d5; color: #22543d; }
+    .pill-removed { background: #fed7d7; color: #742a2a; }
+    .pill-changed { background: #fefcbf; color: #744210; }
+    .pill-same    { background: #bee3f8; color: #2a4365; }
+
+    /* Empty / placeholder state */
+    .empty-state {
+      padding: 3rem 1rem;
+      text-align: center;
+      color: #a0aec0;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: #a0aec0;
+    }
+
+    /* ── File upload zone ── */
+    .upload-zone {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      background: #edf2f7;
+      border-bottom: 1px dashed #cbd5e0;
+      flex-wrap: wrap;
+    }
+
+    .upload-zone label.upload-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4a5568;
+      white-space: nowrap;
+    }
+
+    /* Hide the native file input; show a styled button instead */
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .btn-upload {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      background: #fff;
+      border: 1.5px solid #90cdf4;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #2b6cb0;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-upload:hover {
+      background: #ebf8ff;
+      border-color: #63b3ed;
+    }
+
+    .upload-filename {
+      font-size: 0.75rem;
+      color: #718096;
+      font-style: italic;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
+    }
+
+    .upload-filename.has-file {
+      color: #2b6cb0;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* Drop-target highlight when dragging a file over the textarea */
+    .panel textarea.drag-over {
+      background: #ebf8ff;
+      border: 2px dashed #63b3ed;
+    }
+
+    /* ── Quick-filter bar (below stats) ── */
+    .quick-filters {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      background: #f7fafc;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .quick-filters span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #718096;
+      margin-right: 0.25rem;
+    }
+
+    .qf-btn {
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e0;
+      background: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      color: #4a5568;
+    }
+
+    .qf-btn:hover { background: #edf2f7; }
+
+    .qf-btn.active[data-filter="all"]     { background: #2d3748; border-color: #2d3748; color: #fff; }
+    .qf-btn.active[data-filter="added"]   { background: #38a169; border-color: #38a169; color: #fff; }
+    .qf-btn.active[data-filter="removed"] { background: #e53e3e; border-color: #e53e3e; color: #fff; }
+    .qf-btn.active[data-filter="changed"] { background: #d69e2e; border-color: #d69e2e; color: #fff; }
+    .qf-btn.active[data-filter="same"]    { background: #3182ce; border-color: #3182ce; color: #fff; }
+
+    /* Make stat cards clickable filters */
+    .stat-card {
+      cursor: pointer;
+      transition: box-shadow 0.15s, transform 0.1s;
+    }
+
+    .stat-card:hover  { box-shadow: inset 0 0 0 2px #cbd5e0; }
+    .stat-card.active { box-shadow: inset 0 0 0 2px #3182ce; }
+    .stat-card:active { transform: scale(0.97); }
+
+    /* ── Field-diff notes in Changed rows ── */
+    .notes-diff {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .notes-diff-line {
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+      font-size: 0.73rem;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .notes-field {
+      font-weight: 700;
+      color: #4a5568;
+    }
+
+    .notes-old {
+      text-decoration: line-through;
+      color: #e53e3e;
+    }
+
+    .notes-arrow {
+      color: #a0aec0;
+      font-size: 0.7rem;
+    }
+
+    .notes-new {
+      color: #38a169;
+      font-weight: 600;
+    }
+
+    .notes-meta {
+      font-size: 0.73rem;
+      color: #718096;
+      font-style: italic;
+    }
+
+    /* ── Key column selector panel ── */
+    .key-selector {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .key-selector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      background: #f7fafc;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .key-selector-header h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .key-selector-header .ks-hint {
+      font-size: 0.75rem;
+      color: #718096;
+      font-weight: 400;
+    }
+
+    .key-selector-toggle {
+      font-size: 0.75rem;
+      color: #718096;
+      transition: transform 0.2s;
+    }
+
+    .key-selector-toggle.open { transform: rotate(180deg); }
+
+    .key-selector-body {
+      padding: 0.75rem 1rem;
+      display: none;   /* toggled open/closed */
+    }
+
+    .key-selector-body.open { display: block; }
+
+    .key-cols-placeholder {
+      font-size: 0.82rem;
+      color: #a0aec0;
+      font-style: italic;
+    }
+
+    .key-cols-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Each column is a pill-shaped checkbox label */
+    .key-col-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e0;
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4a5568;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      user-select: none;
+    }
+
+    .key-col-pill input[type="checkbox"] {
+      accent-color: #3182ce;
+      width: 13px;
+      height: 13px;
+      cursor: pointer;
+    }
+
+    .key-col-pill:has(input:checked) {
+      background: #ebf8ff;
+      border-color: #3182ce;
+      color: #2b6cb0;
+    }
+
+    .key-selector-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .key-selector-actions .ks-active-label {
+      font-size: 0.75rem;
+      color: #718096;
+      margin-left: auto;
+    }
+
+    .key-selector-actions .ks-active-label strong {
+      color: #2b6cb0;
+    }
+
+    /* ── Load-more bar (below the diff table) ── */
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      background: #f7fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.78rem;
+      color: #718096;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .table-footer .row-count-label {
+      font-weight: 600;
+    }
+
+    .btn-load-more {
+      padding: 0.4rem 1.2rem;
+      border-radius: 6px;
+      border: 1.5px solid #3182ce;
+      background: #fff;
+      color: #2b6cb0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-load-more:hover  { background: #ebf8ff; }
+    .btn-load-more:active { transform: scale(0.97); }
+    .btn-load-more:disabled {
+      opacity: 0.4;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Stat cards — click-to-filter visual feedback */
+    .stat-card[data-filter].active-filter {
+      outline: 2.5px solid #3182ce;
+      outline-offset: -2px;
+    }
+    .stat-card[data-filter="added"].active-filter   { outline-color: #38a169; }
+    .stat-card[data-filter="removed"].active-filter { outline-color: #e53e3e; }
+    .stat-card[data-filter="changed"].active-filter { outline-color: #d69e2e; }
+    .stat-card[data-filter="same"].active-filter    { outline-color: #3182ce; }
+
+    /* Prompt shown before any category is clicked */
+    .results-prompt {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: #a0aec0;
+    }
+
+    .results-prompt .prompt-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .results-prompt p { font-size: 0.88rem; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .panels {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      header p { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header>
+    <span class="logo">🔐</span>
+    <h1>ACL Comparison Tool</h1>
+    <p>Paste two ACL rule sets to diff them side-by-side</p>
+  </header>
+
+  <main>
+
+    <!-- ── Controls bar ── -->
+    <div class="controls">
+      <label for="format-select">Format:</label>
+      <select id="format-select">
+        <option value="auto">Auto-detect</option>
+        <option value="cisco-ios">Cisco IOS</option>
+        <option value="pf">PF (BSD)</option>
+        <option value="iptables">iptables</option>
+        <option value="plain">Plain text (one rule per line)</option>
+      </select>
+
+      <label for="filter-input">Filter:</label>
+      <input type="text" id="filter-input" placeholder="Search rules…" />
+
+      <label for="show-select">Show:</label>
+      <select id="show-select">
+        <option value="all">All</option>
+        <option value="added">Added only</option>
+        <option value="removed">Removed only</option>
+        <option value="changed">Changed only</option>
+        <option value="same">Unchanged only</option>
+      </select>
+
+      <button class="btn btn-secondary" id="btn-swap" title="Swap ACL A and ACL B">⇄ Swap</button>
+      <button class="btn btn-danger"     id="btn-clear" title="Clear both panels">✕ Clear</button>
+    </div>
+
+    <!-- ── Input panels ── -->
+    <div class="panels">
+
+      <!-- Panel A -->
+      <div class="panel" id="panel-a">
+        <div class="panel-header">
+          <h2>
+            <span class="badge badge-blue">A</span>
+            ACL — Baseline
+          </h2>
+          <div class="panel-actions">
+            <button class="btn btn-secondary" id="btn-load-sample-a">Load sample</button>
+            <button class="btn btn-secondary" id="btn-clear-a">Clear</button>
+          </div>
+        </div>
+
+        <!-- File upload zone A -->
+        <div class="upload-zone">
+          <label class="upload-label" for="file-input-a">📂 Upload CSV:</label>
+          <input type="file" id="file-input-a" accept=".csv,text/csv,text/plain" />
+          <label class="btn-upload" for="file-input-a">
+            ↑ Choose file
+          </label>
+          <span class="upload-filename" id="upload-name-a">No file chosen</span>
+        </div>
+
+        <textarea
+          id="acl-a"
+          placeholder="Paste your baseline ACL rules here…
+Example (Cisco IOS):
+  permit tcp 10.0.0.0 0.0.0.255 any eq 80
+  deny   ip  192.168.1.0 0.0.0.255 any
+  permit ip  any any"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+        <div class="panel-footer">
+          <span id="line-count-a">0 lines</span>
+          <span id="rule-count-a">0 rules detected</span>
+        </div>
+      </div>
+
+      <!-- Panel B -->
+      <div class="panel" id="panel-b">
+        <div class="panel-header">
+          <h2>
+            <span class="badge badge-green">B</span>
+            ACL — Updated
+          </h2>
+          <div class="panel-actions">
+            <button class="btn btn-secondary" id="btn-load-sample-b">Load sample</button>
+            <button class="btn btn-secondary" id="btn-clear-b">Clear</button>
+          </div>
+        </div>
+
+        <!-- File upload zone B -->
+        <div class="upload-zone">
+          <label class="upload-label" for="file-input-b">📂 Upload CSV:</label>
+          <input type="file" id="file-input-b" accept=".csv,text/csv,text/plain" />
+          <label class="btn-upload" for="file-input-b">
+            ↑ Choose file
+          </label>
+          <span class="upload-filename" id="upload-name-b">No file chosen</span>
+        </div>
+
+        <textarea
+          id="acl-b"
+          placeholder="Paste your updated ACL rules here…
+Example (Cisco IOS):
+  permit tcp 10.0.0.0 0.0.0.255 any eq 443
+  permit udp 10.0.0.0 0.0.0.255 any eq 53
+  deny   ip  192.168.1.0 0.0.0.255 any
+  permit ip  any any"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+        <div class="panel-footer">
+          <span id="line-count-b">0 lines</span>
+          <span id="rule-count-b">0 rules detected</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Key column selector ── -->
+    <div class="key-selector" id="key-selector">
+      <div class="key-selector-header" id="key-selector-toggle" role="button"
+           aria-expanded="false" aria-controls="key-selector-body" tabindex="0">
+        <h3>
+          🔑 Key Columns
+          <span class="ks-hint">Select which columns identify a unique record</span>
+        </h3>
+        <span class="key-selector-toggle" id="ks-chevron" aria-hidden="true">▼</span>
+      </div>
+      <div class="key-selector-body" id="key-selector-body" role="region">
+        <p class="key-cols-placeholder" id="ks-placeholder">
+          Load data into both panels and click <strong>Compare ACLs</strong> once to detect columns automatically.
+        </p>
+        <div class="key-cols-list" id="key-cols-list" style="display:none"></div>
+        <div class="key-selector-actions" id="ks-actions" style="display:none">
+          <button class="btn btn-secondary" id="ks-select-all"  type="button">Select all</button>
+          <button class="btn btn-secondary" id="ks-select-none" type="button">Clear all</button>
+          <button class="btn btn-secondary" id="ks-reset"       type="button">Reset to default</button>
+          <span class="ks-active-label">Active key: <strong id="ks-active-display">—</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Compare button ── -->
+    <div class="compare-row">
+      <button class="btn-compare" id="btn-compare" type="button">
+        ⚡ Compare ACLs
+      </button>
+      <button class="btn btn-secondary" id="btn-export" type="button" title="Export diff as CSV">↓ Export CSV</button>
+    </div>
+
+    <!-- ── Results ── -->
+    <div class="results" id="results-section">
+
+      <div class="results-header">
+        <h2>Diff Results</h2>
+        <div class="results-tabs">
+          <button class="tab-btn active" data-tab="diff">Diff View</button>
+          <button class="tab-btn"        data-tab="side-by-side">Side-by-Side</button>
+          <button class="tab-btn"        data-tab="summary">Summary</button>
+        </div>
+      </div>
+
+      <!-- Summary stats row — each card is a click-to-filter control -->
+      <div class="summary-stats">
+        <div class="stat-card" data-filter="added"   role="button" tabindex="0" title="Show Added rows">
+          <div class="stat-value stat-added"   id="stat-added">—</div>
+          <div class="stat-label">Added</div>
+        </div>
+        <div class="stat-card" data-filter="removed" role="button" tabindex="0" title="Show Removed rows">
+          <div class="stat-value stat-removed" id="stat-removed">—</div>
+          <div class="stat-label">Removed</div>
+        </div>
+        <div class="stat-card" data-filter="changed" role="button" tabindex="0" title="Show Changed rows">
+          <div class="stat-value stat-changed" id="stat-changed">—</div>
+          <div class="stat-label">Changed</div>
+        </div>
+        <div class="stat-card" data-filter="same"    role="button" tabindex="0" title="Show Unchanged rows">
+          <div class="stat-value stat-same"    id="stat-same">—</div>
+          <div class="stat-label">Unchanged</div>
+        </div>
+      </div>
+
+      <!-- Diff table (tab: diff) -->
+      <div id="tab-diff" class="tab-content">
+
+        <!-- Prompt shown before the user clicks a category -->
+        <div class="results-prompt" id="results-prompt">
+          <div class="prompt-icon">☝️</div>
+          <p>Click a category above to view its rows, or use the <strong>Show</strong> filter.</p>
+        </div>
+
+        <div class="diff-table-wrapper" id="diff-table-wrapper" style="display:none">
+          <table class="diff-table" aria-label="ACL diff results">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Status</th>
+                <th>ID</th>
+                <th>Action</th>
+                <th>Protocol</th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Port / Service</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="diff-tbody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table footer: row count + Load More -->
+        <div class="table-footer" id="table-footer" style="display:none">
+          <span class="row-count-label" id="row-count-label">Showing 0 of 0 rows</span>
+          <button class="btn-load-more" id="btn-load-more" type="button">Load more rows</button>
+        </div>
+
+        <!-- Empty state (shown when filter matches nothing) -->
+        <div class="empty-state" id="empty-state" style="display:none">
+          <div class="empty-icon">📋</div>
+          <p>Paste ACL rules into both panels above, then click <strong>Compare ACLs</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Side-by-side view (tab: side-by-side) -->
+      <div id="tab-side-by-side" class="tab-content" style="display:none;">
+        <div class="panels" style="padding:1rem; background:#f7fafc;">
+          <div class="panel">
+            <div class="panel-header">
+              <h2><span class="badge badge-blue">A</span> Baseline</h2>
+            </div>
+            <pre id="sbs-a" style="padding:1rem; font-size:0.8rem; line-height:1.7; overflow-x:auto; min-height:120px; color:#4a5568;">
+(no content yet)
+            </pre>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2><span class="badge badge-green">B</span> Updated</h2>
+            </div>
+            <pre id="sbs-b" style="padding:1rem; font-size:0.8rem; line-height:1.7; overflow-x:auto; min-height:120px; color:#4a5568;">
+(no content yet)
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary view (tab: summary) -->
+      <div id="tab-summary" class="tab-content" style="display:none; padding:1.5rem;">
+        <p id="summary-text" style="font-size:0.9rem; color:#4a5568; line-height:1.8;">
+          Run a comparison to see the summary here.
+        </p>
+      </div>
+
+    </div>
+    <!-- /results -->
+
+  </main>
+
+  <footer>
+    ACL Comparison Tool &mdash; paste, compare, export
+  </footer>
+
+  <script>
+    'use strict';
+
+    // ─────────────────────────────────────────────
+    // Constants  (safe to declare before DOM ready)
+    // ─────────────────────────────────────────────
+
+    // Fallback column list used only when the CSV has no header row.
+    // When a header IS present, all logic uses the parsed headers instead.
+    const DEFAULT_COLUMNS = ['id', 'action', 'protocol', 'source', 'destination', 'port'];
+
+    // Runtime state: populated from the actual CSV headers after each parse.
+    // Index 0 is always treated as the unique ID column.
+    let lastHeaders = DEFAULT_COLUMNS.slice();
+
+    const SAMPLE_A = `id,name,action,protocol,source,destination,port
+R001,WebHTTP,permit,tcp,10.0.0.0/8,any,80
+R002,WebHTTPS,permit,tcp,10.0.0.0/8,any,443
+R003,BlockPrivate,deny,ip,192.168.1.0/24,any,any
+R004,DNS,permit,udp,172.16.0.0/12,8.8.8.8,53
+R005,BlockSSH,deny,tcp,0.0.0.0/0,10.10.10.0/24,22
+R006,AllowAll,permit,ip,any,any,any`;
+
+    const SAMPLE_B = `id,name,action,protocol,source,destination,port
+R001,WebHTTP,permit,tcp,10.0.0.0/8,any,8080
+R002,WebHTTPS,permit,tcp,10.0.0.0/8,any,443
+R003,BlockPrivate,deny,ip,192.168.1.0/24,any,any
+R004,DNS,permit,udp,172.16.0.0/12,8.8.8.8,53
+R005,AllowSSH,permit,tcp,10.20.0.0/16,10.10.10.0/24,22
+R007,ICMP,permit,icmp,any,any,any
+R006,AllowAll,permit,ip,any,any,any`;
+
+    // ─────────────────────────────────────────────
+    // State
+    // ─────────────────────────────────────────────
+    let lastDiffResults = [];   // [{status, rowA, rowB, key, keyCols, headers, _searchStr}]
+    let selectedKeyCols = [];   // columns chosen by the user as the composite key
+
+    // ─────────────────────────────────────────────
+    // Loading indicator helpers
+    // ─────────────────────────────────────────────
+    function showLoader(message) {
+      let el = document.getElementById('perf-loader');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'perf-loader';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        // Inline styles so no CSS dependency
+        Object.assign(el.style, {
+          position: 'fixed', top: '0', left: '0', width: '100%', zIndex: '9999',
+          background: 'rgba(26,26,46,0.82)', color: '#fff',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          gap: '0.75rem', padding: '0.9rem 1.5rem',
+          fontSize: '0.9rem', fontFamily: 'inherit', fontWeight: '600',
+          backdropFilter: 'blur(2px)',
+        });
+        document.body.appendChild(el);
+      }
+      el.innerHTML =
+        `<span style="display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,0.3);`
+        + `border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite"></span>`
+        + `<span>${esc(message)}</span>`;
+      el.style.display = 'flex';
+
+      // Inject keyframe once
+      if (!document.getElementById('perf-loader-style')) {
+        const s = document.createElement('style');
+        s.id = 'perf-loader-style';
+        s.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+        document.head.appendChild(s);
+      }
+    }
+
+    function hideLoader() {
+      const el = document.getElementById('perf-loader');
+      if (el) el.style.display = 'none';
+    }
+
+    // ─────────────────────────────────────────────
+    // Yield to the browser for one frame so the UI can repaint
+    // ─────────────────────────────────────────────
+    function yieldFrame() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    // Yield only when a minimum wall-clock time has elapsed since the last yield.
+    // Avoids yielding on every tiny chunk when the engine is fast enough.
+    function _makeYieldThrottle(intervalMs) {
+      let last = performance.now();
+      return async function maybeYield(progressMsg) {
+        const now = performance.now();
+        if (now - last >= intervalMs) {
+          if (progressMsg) showLoader(progressMsg);
+          await yieldFrame();
+          last = performance.now();
+        }
+      };
+    }
+
+    // ─────────────────────────────────────────────
+    // CSV Parser — async, chunked for large inputs.
+    // Yields to the browser every PARSE_CHUNK lines so the UI stays
+    // responsive while parsing multi-thousand-row files.
+    // Returns { headers: string[], rows: Object[] }
+    // Side-effect: updates lastHeaders with the detected column list.
+    // ─────────────────────────────────────────────
+    const PARSE_CHUNK = 2000; // lines processed per yield during parsing
+
+    async function parseCSV(text, onProgress) {
+      // Single split — one pass, no chained map+filter
+      const rawLines = text.split('\n');
+      const lines = [];
+      for (let i = 0; i < rawLines.length; i++) {
+        const t = rawLines[i].trim();
+        if (t.length > 0) lines.push(t);
+      }
+      if (lines.length === 0) return { headers: [], rows: [] };
+
+      // Detect whether the first line looks like a header row.
+      const firstTokens = splitCSVLine(lines[0]);
+      for (let i = 0; i < firstTokens.length; i++) firstTokens[i] = firstTokens[i].trim();
+
+      const looksLikeHeader = firstTokens.every(t =>
+        t.length > 0 && !/^\d+$/.test(t) && !/^\d+\.\d+/.test(t)
+      );
+
+      let headers;
+      let dataStart;
+
+      if (looksLikeHeader) {
+        headers   = firstTokens.map(h => h.toLowerCase());
+        dataStart = 1;
+      } else {
+        headers   = DEFAULT_COLUMNS.slice(0, firstTokens.length);
+        while (headers.length < firstTokens.length) headers.push(`col${headers.length + 1}`);
+        dataStart = 0;
+      }
+
+      // Update the global header list so all rendering functions stay in sync
+      lastHeaders = headers;
+
+      const hLen      = headers.length;
+      const rows      = [];
+      const totalData = lines.length - dataStart;
+      const maybeYield = _makeYieldThrottle(50); // yield if chunk takes > 50 ms
+
+      for (let i = dataStart; i < lines.length; i++) {
+        // Yield periodically so the browser can repaint the loader
+        if ((i - dataStart) % PARSE_CHUNK === 0 && i > dataStart) {
+          const pct = Math.round(((i - dataStart) / totalData) * 100);
+          await maybeYield(onProgress ? onProgress(pct) : undefined);
+        }
+
+        const values = splitCSVLine(lines[i]);
+        const obj = { _lineNumber: i + (looksLikeHeader ? 1 : 0) + 1 };
+        // Single pass: assign values and fill missing in one loop
+        for (let j = 0; j < hLen; j++) {
+          obj[headers[j]] = (values[j] !== undefined ? values[j].trim() : '');
+        }
+        rows.push(obj);
+      }
+
+      return { headers, rows };
+    }
+
+    // Split a single CSV line respecting double-quoted fields
+    function splitCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    // ─────────────────────────────────────────────
+    // Build a composite lookup key from a row.
+    // keyCols: string[] — the user-selected key columns.
+    // Falls back to the first non-internal column if keyCols is empty.
+    // ─────────────────────────────────────────────
+    function makeKey(row, keyCols) {
+      let cols;
+      if (keyCols && keyCols.length > 0) {
+        cols = keyCols;
+      } else {
+        // Default fallback: first column + "name" column if present
+        const allKeys = Object.keys(row).filter(k => !k.startsWith('_'));
+        const first = allKeys[0] || '';
+        const nameCol = allKeys.find(k => k.toLowerCase() === 'name');
+        cols = nameCol && nameCol !== first ? [first, nameCol] : [first];
+      }
+      let key = '';
+      for (let i = 0; i < cols.length; i++) {
+        if (i > 0) key += '\x00'; // null-byte separator — safe since CSV values won't contain it
+        key += (row[cols[i]] || '').trim().toLowerCase();
+      }
+      return key;
+    }
+
+    // Build a full-row fingerprint (all value columns) used for exact matching.
+    // Includes every column so that two rows are only "identical" when every
+    // field matches, regardless of which columns are selected as the key.
+    function _makeFingerprint(row, allCols) {
+      let fp = '';
+      for (let i = 0; i < allCols.length; i++) {
+        if (i > 0) fp += '\x00';
+        fp += (row[allCols[i]] || '').trim().toLowerCase();
+      }
+      return fp;
+    }
+
+    // ─────────────────────────────────────────────
+    // Multi-phase comparison algorithm — async.
+    //
+    // Phase 1 — Exact match  → UNCHANGED
+    //   Full-row fingerprint match between A and B.
+    //   Duplicate rows handled via a count map so each copy is consumed once.
+    //
+    // Phase 2 — Key match    → CHANGED
+    //   Remaining rows matched by composite key (user-selected columns).
+    //   Same key but at least one value column differs.
+    //
+    // Phase 3 — Leftovers
+    //   Remaining A rows → REMOVED
+    //   Remaining B rows → ADDED
+    //
+    // Row order never affects classification; only content matters.
+    // Returns array of diff entries:
+    //   { status, rowA, rowB, key, keyCols, headers, _searchStr }
+    // ─────────────────────────────────────────────
+    async function compareACLs(rowsA, rowsB, headersA, headersB, keyCols) {
+
+      const maybeYield = _makeYieldThrottle(50);
+
+      // ── 0. Merge headers ──────────────────────────────────────────────
+      const mergedHeaders = headersA.slice();
+      const headerSet     = new Set(headersA);
+      for (let i = 0; i < headersB.length; i++) {
+        if (!headerSet.has(headersB[i])) {
+          mergedHeaders.push(headersB[i]);
+          headerSet.add(headersB[i]);
+        }
+      }
+
+      // Resolve effective key columns — default includes first column + "name" if present
+      const keyColSet        = new Set(keyCols || []);
+      let effectiveKeyCols;
+      if (keyColSet.size > 0 && [...keyColSet].some(c => headerSet.has(c))) {
+        effectiveKeyCols = [...keyColSet].filter(c => headerSet.has(c));
+      } else {
+        // Default: first column + "name" column (composite key)
+        const nameCol = mergedHeaders.find(c => c.toLowerCase() === 'name');
+        effectiveKeyCols = nameCol && nameCol !== mergedHeaders[0]
+          ? [mergedHeaders[0], nameCol]
+          : [mergedHeaders[0]];
+      }
+
+      const keySet    = new Set(effectiveKeyCols);
+      const valueCols = mergedHeaders.filter(c => !keySet.has(c));
+      const dataCols  = mergedHeaders.filter(c => !c.startsWith('_'));
+
+      // ── Cache fingerprints and keys for every row up-front ────────────
+      // Each row is visited multiple times across phases; computing the
+      // fingerprint/key once and storing it avoids redundant string work.
+      await maybeYield('Building lookup indexes…');
+
+      const fpA  = new Array(rowsA.length);
+      const fpB  = new Array(rowsB.length);
+      const keyA = new Array(rowsA.length);
+      const keyB = new Array(rowsB.length);
+
+      for (let i = 0; i < rowsA.length; i++) {
+        fpA[i]  = _makeFingerprint(rowsA[i], dataCols);
+        keyA[i] = makeKey(rowsA[i], effectiveKeyCols);
+      }
+      for (let i = 0; i < rowsB.length; i++) {
+        fpB[i]  = _makeFingerprint(rowsB[i], dataCols);
+        keyB[i] = makeKey(rowsB[i], effectiveKeyCols);
+      }
+
+      // ── 1. Build B's fingerprint frequency map ────────────────────────
+      await maybeYield('Phase 1: finding exact matches…');
+
+      // Map<fingerprint → index[]> — indices into rowsB, consumed FIFO
+      const fpMapB = new Map();
+      for (let i = 0; i < rowsB.length; i++) {
+        const fp = fpB[i];
+        if (!fpMapB.has(fp)) fpMapB.set(fp, []);
+        fpMapB.get(fp).push(i);
+      }
+
+      // consumedB: Set of rowsB indices consumed in Phase 1 or 2
+      const consumedB  = new Set();
+      const unchanged  = [];
+      const remainingA = []; // indices into rowsA not matched in Phase 1
+
+      for (let i = 0; i < rowsA.length; i++) {
+        const idxList = fpMapB.get(fpA[i]);
+        if (idxList && idxList.length > 0) {
+          const bIdx = idxList.shift(); // consume FIFO
+          consumedB.add(bIdx);
+          const entry = {
+            status: 'same', rowA: rowsA[i], rowB: rowsB[bIdx],
+            key: keyA[i], keyCols: effectiveKeyCols, headers: mergedHeaders,
+          };
+          entry._searchStr = _buildSearchStr(entry);
+          unchanged.push(entry);
+        } else {
+          remainingA.push(i);
+        }
+      }
+
+      // ── Phase 2: Key match on remaining rows → CHANGED ───────────────
+      await maybeYield(`Phase 2: matching ${remainingA.length.toLocaleString()} remaining rows…`);
+
+      // Build key → index[] map for unconsumed B rows only
+      const keyMapB = new Map();
+      for (let i = 0; i < rowsB.length; i++) {
+        if (consumedB.has(i)) continue;
+        const k = keyB[i];
+        if (!keyMapB.has(k)) keyMapB.set(k, []);
+        keyMapB.get(k).push(i);
+      }
+
+      const changed  = [];
+      const removedA = []; // rowsA indices with no key match in remaining B
+
+      for (let i = 0; i < remainingA.length; i++) {
+        const aIdx  = remainingA[i];
+        const rowA  = rowsA[aIdx];
+        const key   = keyA[aIdx];
+        const bList = keyMapB.get(key);
+
+        if (bList && bList.length > 0) {
+          const bIdx = bList.shift();
+          consumedB.add(bIdx);
+          const rowB = rowsB[bIdx];
+
+          // Check whether any value column actually differs
+          let anyDiffers = false;
+          for (let j = 0; j < valueCols.length; j++) {
+            const col = valueCols[j];
+            if ((rowA[col] || '').trim().toLowerCase() !== (rowB[col] || '').trim().toLowerCase()) {
+              anyDiffers = true;
+              break;
+            }
+          }
+
+          const status = anyDiffers ? 'changed' : 'same';
+          const entry  = { status, rowA, rowB, key, keyCols: effectiveKeyCols, headers: mergedHeaders };
+          entry._searchStr = _buildSearchStr(entry);
+          (anyDiffers ? changed : unchanged).push(entry);
+        } else {
+          removedA.push(aIdx);
+        }
+      }
+
+      // ── Phase 3: Leftovers ────────────────────────────────────────────
+      await maybeYield('Phase 3: collecting added / removed rows…');
+
+      const removed = [];
+      for (let i = 0; i < removedA.length; i++) {
+        const aIdx  = removedA[i];
+        const rowA  = rowsA[aIdx];
+        const entry = { status: 'removed', rowA, rowB: null, key: keyA[aIdx], keyCols: effectiveKeyCols, headers: mergedHeaders };
+        entry._searchStr = _buildSearchStr(entry);
+        removed.push(entry);
+      }
+
+      const added = [];
+      for (let i = 0; i < rowsB.length; i++) {
+        if (consumedB.has(i)) continue;
+        const rowB  = rowsB[i];
+        const entry = { status: 'added', rowA: null, rowB, key: keyB[i], keyCols: effectiveKeyCols, headers: mergedHeaders };
+        entry._searchStr = _buildSearchStr(entry);
+        added.push(entry);
+      }
+
+      // Return in logical order: unchanged → changed → removed → added
+      return [...unchanged, ...changed, ...removed, ...added];
+    }
+
+    // Pre-build a lowercase search string for each entry once at compare time
+    // so getFilteredResults never has to rebuild it on every filter call.
+    function _buildSearchStr(entry) {
+      const row     = entry.rowA || entry.rowB;
+      const headers = entry.headers;
+      let s = entry.status;
+      for (let i = 0; i < headers.length; i++) s += ' ' + (row[headers[i]] || '');
+      return s.toLowerCase();
+    }
+
+    // ─────────────────────────────────────────────
+    // Render helpers
+    // ─────────────────────────────────────────────
+    function statusPill(status) {
+      const labels = { added: 'Added', removed: 'Removed', changed: 'Changed', same: 'Unchanged' };
+      return `<span class="status-pill pill-${status}">${labels[status]}</span>`;
+    }
+
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Highlight a cell value if it differs between rowA and rowB
+    function cellValue(rowA, rowB, col, status) {
+      const valA = rowA ? (rowA[col] || '') : '';
+      const valB = rowB ? (rowB[col] || '') : '';
+
+      if (status === 'changed') {
+        const differs = valA.toLowerCase() !== valB.toLowerCase();
+        if (differs) {
+          // Show old → new with inline highlight
+          return `<span style="text-decoration:line-through;color:#e53e3e;margin-right:4px">${esc(valA)}</span>`
+               + `<span style="color:#38a169;font-weight:600">${esc(valB)}</span>`;
+        }
+      }
+
+      // For added rows show B value; for removed show A value; otherwise show A (same as B)
+      const display = status === 'added' ? valB : valA;
+      return esc(display);
+    }
+
+    // ─────────────────────────────────────────────
+    // Render diff table — columns are dynamic based on parsed headers.
+    // Rows are written in batches via setTimeout to keep the UI responsive
+    // for large result sets (> BATCH_SIZE rows).
+    // ─────────────────────────────────────────────
+    // Pagination state — tracks what is currently visible in the table.
+    // Reset whenever the filter changes; incremented by "Load More".
+    // ─────────────────────────────────────────────
+    const PAGE_SIZE      = 200;   // rows shown per page / load-more click
+    let _currentFiltered = [];    // filtered slice currently being paginated
+    let _renderedCount   = 0;     // how many rows have been written to the DOM
+    let _renderJobId     = 0;     // cancels in-flight work on filter change
+
+    // Monospace column set — computed once, reused per row
+    const _monoSet = new Set(['source', 'destination']);
+
+    // ─────────────────────────────────────────────
+    // Build one row's HTML string
+    // ─────────────────────────────────────────────
+    function _rowHTML(entry, idx) {
+      const { status, rowA, rowB } = entry;
+      const entryHeaders = entry.headers || lastHeaders;
+      const notes = buildNotes(entry);
+      const cells = entryHeaders.map((col, colIdx) => {
+        const isMono = _monoSet.has(col) || colIdx === 0;
+        return `<td${isMono ? ' style="font-family:monospace"' : ''}>${cellValue(rowA, rowB, col, status)}</td>`;
+      }).join('');
+      return `<tr class="row-${status}">
+        <td style="color:#a0aec0;font-size:0.75rem">${idx + 1}</td>
+        <td>${statusPill(status)}</td>
+        ${cells}
+        <td style="color:#718096;font-size:0.75rem">${esc(notes)}</td>
+      </tr>`;
+    }
+
+    // ─────────────────────────────────────────────
+    // Update the "Showing X of Y" label and Load More button state
+    // ─────────────────────────────────────────────
+    function _updateFooter() {
+      const label  = document.getElementById('row-count-label');
+      const btn    = document.getElementById('btn-load-more');
+      const footer = document.getElementById('table-footer');
+      const total  = _currentFiltered.length;
+
+      if (total === 0) { footer.style.display = 'none'; return; }
+
+      footer.style.display = '';
+      label.textContent    = `Showing ${_renderedCount.toLocaleString()} of ${total.toLocaleString()} rows`;
+      btn.disabled         = _renderedCount >= total;
+      btn.textContent      = _renderedCount >= total
+        ? 'All rows loaded'
+        : `Load more  (+${Math.min(PAGE_SIZE, total - _renderedCount).toLocaleString()} rows)`;
+    }
+
+    // ─────────────────────────────────────────────
+    // Render diff table.
+    //
+    // Normal call (appendMode = false):
+    //   Recomputes the filtered set, resets pagination, writes the first
+    //   PAGE_SIZE rows synchronously, then stops. No auto-batching.
+    //
+    // Load-more call (appendMode = true):
+    //   Appends the next PAGE_SIZE rows to the existing table using a
+    //   DocumentFragment so there is only one reflow.
+    //
+    // Comparison logic is never re-run — only lastDiffResults is read.
+    // ─────────────────────────────────────────────
+    function renderDiffTable(results, appendMode) {
+      const tbody   = document.getElementById('diff-tbody');
+      const thead   = document.querySelector('.diff-table thead tr');
+      const empty   = document.getElementById('empty-state');
+      const prompt  = document.getElementById('results-prompt');
+      const wrapper = document.getElementById('diff-table-wrapper');
+
+      // Cancel any in-flight async work from a previous render
+      _renderJobId++;
+
+      if (!appendMode) {
+        // Fresh render: recompute filtered set and reset pagination
+        _currentFiltered = getFilteredResults(results);
+        _renderedCount   = 0;
+        tbody.innerHTML  = '';
+      }
+
+      const filtered = _currentFiltered;
+
+      // ── Empty / no-results states ──────────────────────────────────
+      if (filtered.length === 0) {
+        wrapper.style.display = 'none';
+        document.getElementById('table-footer').style.display = 'none';
+        prompt.style.display  = 'none';
+        empty.style.display   = '';
+        empty.querySelector('p').innerHTML = results.length === 0
+          ? 'Paste ACL rules into both panels above, then click <strong>Compare ACLs</strong>.'
+          : 'No rows match the current filter.';
+        return;
+      }
+
+      empty.style.display  = 'none';
+      prompt.style.display = 'none';
+      wrapper.style.display = '';
+
+      // ── Rebuild <thead> on fresh renders only ──────────────────────
+      if (!appendMode) {
+        const headers = filtered[0].headers || lastHeaders;
+        thead.innerHTML = '<th>#</th><th>Status</th>'
+          + headers.map(h => `<th>${esc(h.charAt(0).toUpperCase() + h.slice(1))}</th>`).join('')
+          + '<th>Notes</th>';
+      }
+
+      // ── Write the next PAGE_SIZE rows ──────────────────────────────
+      const start = _renderedCount;
+      const end   = Math.min(start + PAGE_SIZE, filtered.length);
+      const chunk = filtered.slice(start, end);
+
+      if (appendMode) {
+        const frag = document.createDocumentFragment();
+        const tmp  = document.createElement('tbody');
+        tmp.innerHTML = chunk.map((e, i) => _rowHTML(e, start + i)).join('');
+        while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+        tbody.appendChild(frag);
+      } else {
+        tbody.innerHTML = chunk.map((e, i) => _rowHTML(e, i)).join('');
+      }
+
+      _renderedCount = end;
+      _updateFooter();
+    }
+
+    function buildNotes(entry) {
+      const { status, rowA, rowB, headers, keyCols } = entry;
+      const cols    = headers || lastHeaders;
+      const keySet  = new Set(keyCols || [cols[0]]);
+
+      if (status === 'added')   return `New record in B (line ${rowB._lineNumber})`;
+      if (status === 'removed') return `Removed from B (was line ${rowA._lineNumber} in A)`;
+      if (status === 'changed') {
+        // Only report value columns (not key columns) that differ
+        const changedCols = cols.filter(c =>
+          !keySet.has(c) &&
+          (rowA[c] || '').trim().toLowerCase() !== (rowB[c] || '').trim().toLowerCase()
+        );
+        return `Changed: ${changedCols.join(', ')}`;
+      }
+      return '';
+    }
+
+    // ─────────────────────────────────────────────
+    // Update summary stats.
+    // After a fresh compare the table is hidden — the user must click a
+    // stat card (or use the Show filter) to reveal rows. This keeps the
+    // initial render instant regardless of dataset size.
+    // ─────────────────────────────────────────────
+    function updateStats(results) {
+      const counts = { added: 0, removed: 0, changed: 0, same: 0 };
+      for (let i = 0; i < results.length; i++) counts[results[i].status]++;
+
+      document.getElementById('stat-added').textContent   = counts.added.toLocaleString();
+      document.getElementById('stat-removed').textContent = counts.removed.toLocaleString();
+      document.getElementById('stat-changed').textContent = counts.changed.toLocaleString();
+      document.getElementById('stat-same').textContent    = counts.same.toLocaleString();
+
+      // Hide table, hide footer, show the click-to-view prompt
+      const wrapper = document.getElementById('diff-table-wrapper');
+      const footer  = document.getElementById('table-footer');
+      const empty   = document.getElementById('empty-state');
+      const prompt  = document.getElementById('results-prompt');
+
+      if (wrapper) wrapper.style.display = 'none';
+      if (footer)  footer.style.display  = 'none';
+      if (empty)   empty.style.display   = 'none';
+      if (prompt)  prompt.style.display  = '';
+
+      // Clear active-filter highlight from all stat cards
+      document.querySelectorAll('.stat-card[data-filter]')
+        .forEach(c => c.classList.remove('active-filter'));
+
+      // Reset the show-select dropdown to "all" so it stays in sync
+      const sel = document.getElementById('show-select');
+      if (sel) sel.value = 'all';
+    }
+
+    // ─────────────────────────────────────────────
+    // Update side-by-side view — capped at 5000 rows to avoid
+    // building a multi-MB string that freezes the browser.
+    // ─────────────────────────────────────────────
+    const SBS_ROW_CAP = 5000;
+
+    function updateSideBySide(rowsA, rowsB, headersA, headersB) {
+      const fmtRows = (rows, headers, cap) => {
+        const display = rows.length > cap ? rows.slice(0, cap) : rows;
+        const lines   = display.map(r => headers.map(c => r[c] || '').join(', '));
+        if (rows.length > cap) lines.push(`… (${(rows.length - cap).toLocaleString()} more rows not shown)`);
+        return lines.join('\n');
+      };
+      document.getElementById('sbs-a').textContent = rowsA.length ? fmtRows(rowsA, headersA, SBS_ROW_CAP) : '(empty)';
+      document.getElementById('sbs-b').textContent = rowsB.length ? fmtRows(rowsB, headersB, SBS_ROW_CAP) : '(empty)';
+    }
+
+    // ─────────────────────────────────────────────
+    // Update summary text tab
+    // ─────────────────────────────────────────────
+    function updateSummaryText(results, rowsA, rowsB) {
+      const counts = { added: 0, removed: 0, changed: 0, same: 0 };
+      results.forEach(r => counts[r.status]++);
+      const total = results.length;
+      const pct = n => total ? Math.round((n / total) * 100) : 0;
+
+      document.getElementById('summary-text').innerHTML = `
+        <strong>Total rules evaluated:</strong> ${total}<br>
+        &nbsp;&nbsp;• Baseline (A): ${rowsA.length} rules<br>
+        &nbsp;&nbsp;• Updated (B): ${rowsB.length} rules<br><br>
+        <strong>Diff breakdown:</strong><br>
+        &nbsp;&nbsp;✅ <span style="color:#38a169">Added:</span> ${counts.added} rule(s) — present in B but not in A<br>
+        &nbsp;&nbsp;❌ <span style="color:#e53e3e">Removed:</span> ${counts.removed} rule(s) — present in A but not in B<br>
+        &nbsp;&nbsp;✏️ <span style="color:#d69e2e">Changed:</span> ${counts.changed} rule(s) — same key, different port/values<br>
+        &nbsp;&nbsp;✔️ <span style="color:#3182ce">Unchanged:</span> ${counts.same} rule(s) — identical in both sets<br><br>
+        <strong>Change rate:</strong> ${pct(counts.added + counts.removed + counts.changed)}% of rules differ between A and B.
+      `;
+    }
+
+    // ─────────────────────────────────────────────
+    // Debounce helper — delays fn by `wait` ms after the last call
+    // ─────────────────────────────────────────────
+    function debounce(fn, wait) {
+      let timer;
+      return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), wait);
+      };
+    }
+
+    // ─────────────────────────────────────────────
+    // Update live line/rule counters.
+    // Uses a fast character-scan for the line count (avoids a full re-parse)
+    // and a debounced lightweight parse for the rule count.
+    // ─────────────────────────────────────────────
+    function updateCounts(textareaId, lineCountId, ruleCountId) {
+      const ta = document.getElementById(textareaId);
+
+      // Fast non-parsing line count — O(n) single scan, no allocations
+      function fastLineCount(text) {
+        let count = 0;
+        let inContent = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === '\n') {
+            if (inContent) count++;
+            inContent = false;
+          } else if (ch !== ' ' && ch !== '\t' && ch !== '\r') {
+            inContent = true;
+          }
+        }
+        if (inContent) count++; // last line without trailing newline
+        return count;
+      }
+
+      // Immediate line count update on every keystroke (cheap)
+      function updateLineCount() {
+        const lc = fastLineCount(ta.value);
+        document.getElementById(lineCountId).textContent = `${lc} lines`;
+      }
+
+      // Debounced rule count — requires a full parse, so delayed
+      const updateRuleCount = debounce(async () => {
+        // parseCSV is now async; use a lightweight sync header-skip approach
+        // to count data rows without building full row objects
+        const text = ta.value;
+        if (!text.trim()) {
+          document.getElementById(ruleCountId).textContent = '0 rules detected';
+          return;
+        }
+        const rawLines = text.split('\n');
+        let dataLines = 0;
+        let firstDataSeen = false;
+        let isHeaderSkipped = false;
+
+        for (let i = 0; i < rawLines.length; i++) {
+          const t = rawLines[i].trim();
+          if (!t) continue;
+          if (!firstDataSeen) {
+            firstDataSeen = true;
+            // Check if this looks like a header (same heuristic as parseCSV)
+            const tokens = t.split(',').map(s => s.trim());
+            const looksHeader = tokens.every(tok =>
+              tok.length > 0 && !/^\d+$/.test(tok) && !/^\d+\.\d+/.test(tok)
+            );
+            if (looksHeader) { isHeaderSkipped = true; continue; }
+          }
+          dataLines++;
+        }
+        document.getElementById(ruleCountId).textContent = `${dataLines} rules detected`;
+      }, 300);
+
+      ta.addEventListener('input', () => {
+        updateLineCount();
+        updateRuleCount();
+      });
+
+      // Run both immediately on init
+      updateLineCount();
+      updateRuleCount();
+    }
+
+    // ─────────────────────────────────────────────
+    // Main compare action — async so the loader is visible and the
+    // browser can repaint between the parse, compare, and render stages.
+    // ─────────────────────────────────────────────
+    async function runCompare() {
+      const textA = document.getElementById('acl-a').value;
+      const textB = document.getElementById('acl-b').value;
+
+      if (!textA.trim() && !textB.trim()) {
+        alert('Please paste ACL rules into at least one panel before comparing.');
+        return;
+      }
+
+      const btnCompare = document.getElementById('btn-compare');
+      btnCompare.disabled = true;
+
+      try {
+        showLoader('Parsing file A…');
+        await yieldFrame();
+
+        const { rows: rowsA, headers: headersA } = await parseCSV(
+          textA,
+          pct => `Parsing file A… ${pct}%`
+        );
+        await yieldFrame();
+
+        showLoader('Parsing file B…');
+        const { rows: rowsB, headers: headersB } = await parseCSV(
+          textB,
+          pct => `Parsing file B… ${pct}%`
+        );
+
+        if (headersA.length === 0 && headersB.length === 0) {
+          alert('Could not detect any columns. Please check your CSV format.');
+          return;
+        }
+
+        // Merge headers so the key selector shows all available columns
+        const mergedForUI = headersA.slice();
+        const seenH = new Set(headersA);
+        for (let i = 0; i < headersB.length; i++) {
+          if (!seenH.has(headersB[i])) { mergedForUI.push(headersB[i]); seenH.add(headersB[i]); }
+        }
+
+        // Populate the key selector UI (opens it if this is the first run)
+        populateKeySelector(mergedForUI);
+
+        // Read the current key selection (may have been set by the user already)
+        const keyCols = getSelectedKeyCols(mergedForUI);
+
+        showLoader(`Comparing ${rowsA.length.toLocaleString()} × ${rowsB.length.toLocaleString()} rows…`);
+        await yieldFrame();
+
+        // compareACLs is now async — await it so inter-phase yields work
+        lastDiffResults = await compareACLs(rowsA, rowsB, headersA, headersB, keyCols);
+
+        showLoader('Rendering results…');
+        await yieldFrame();
+
+        updateStats(lastDiffResults);
+        renderDiffTable(lastDiffResults);   // first batch sync; rest async
+        updateSideBySide(rowsA, rowsB, headersA, headersB);
+        updateSummaryText(lastDiffResults, rowsA, rowsB);
+
+        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } finally {
+        hideLoader();
+        btnCompare.disabled = false;
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // Key selector UI helpers
+    // ─────────────────────────────────────────────
+
+    // Track whether the selector has been populated at least once
+    let _keySelectorPopulated = false;
+
+    // Populate the key-column checkbox list from a merged header array.
+    // Preserves any existing user selections when re-running a compare.
+    function populateKeySelector(headers) {
+      const list        = document.getElementById('key-cols-list');
+      const placeholder = document.getElementById('ks-placeholder');
+      const actions     = document.getElementById('ks-actions');
+
+      if (!list) return;
+
+      // Remember which columns were already checked before rebuilding
+      const prevChecked = new Set(getSelectedKeyCols(headers));
+
+      list.innerHTML = '';
+
+      headers.forEach((col, idx) => {
+        const id      = `ks-col-${idx}`;
+        const label   = document.createElement('label');
+        label.className = 'key-col-pill';
+        label.htmlFor   = id;
+
+        const cb = document.createElement('input');
+        cb.type    = 'checkbox';
+        cb.id      = id;
+        cb.value   = col;
+        cb.name    = 'key-col';
+
+        // On first population: tick the first column AND the "name" column
+        // (composite key = ID + Name). On subsequent calls: restore the previous selection.
+        cb.checked = _keySelectorPopulated
+          ? prevChecked.has(col)
+          : (idx === 0 || col.toLowerCase() === 'name');
+
+        cb.addEventListener('change', () => {
+          // Enforce at least one column always selected
+          const checked = list.querySelectorAll('input[type="checkbox"]:checked');
+          if (checked.length === 0) {
+            cb.checked = true; // revert
+          }
+          _syncActiveLabel(headers);
+        });
+
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(col.charAt(0).toUpperCase() + col.slice(1)));
+        list.appendChild(label);
+      });
+
+      placeholder.style.display = 'none';
+      list.style.display        = 'flex';
+      actions.style.display     = 'flex';
+
+      _syncActiveLabel(headers);
+
+      // Auto-open the panel on first population so users notice it
+      if (!_keySelectorPopulated) {
+        const body    = document.getElementById('key-selector-body');
+        const chevron = document.getElementById('ks-chevron');
+        const toggle  = document.getElementById('key-selector-toggle');
+        body.classList.add('open');
+        chevron.classList.add('open');
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+
+      _keySelectorPopulated = true;
+    }
+
+    // Read the currently checked columns from the UI.
+    // Falls back to the first header if nothing is checked.
+    function getSelectedKeyCols(headers) {
+      const list = document.getElementById('key-cols-list');
+      if (!list) return headers ? [headers[0]] : [];
+      const checked = [...list.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
+      return checked.length > 0 ? checked : (headers ? [headers[0]] : []);
+    }
+
+    // Update the "Active key: …" label
+    function _syncActiveLabel(headers) {
+      const el = document.getElementById('ks-active-display');
+      if (!el) return;
+      const cols = getSelectedKeyCols(headers);
+      el.textContent = cols.map(c => c.charAt(0).toUpperCase() + c.slice(1)).join(' + ');
+    }
+
+    // ─────────────────────────────────────────────
+    // Extract the currently active filter state and return
+    // the subset of results that match — used by both
+    // renderDiffTable and exportCSV so they always agree.
+    // Uses the pre-built _searchStr on each entry for O(1) text matching.
+    // ─────────────────────────────────────────────
+    function getFilteredResults(results) {
+      const filterText = document.getElementById('filter-input').value.toLowerCase().trim();
+      const showFilter = document.getElementById('show-select').value;
+      const hasText    = filterText.length > 0;
+      const filterAll  = showFilter === 'all';
+
+      // Fast path — no filters active
+      if (filterAll && !hasText) return results;
+
+      const out = [];
+      for (let i = 0; i < results.length; i++) {
+        const entry = results[i];
+        if (!filterAll && entry.status !== showFilter) continue;
+        if (hasText && !entry._searchStr.includes(filterText)) continue;
+        out.push(entry);
+      }
+      return out;
+    }
+
+    // Plain-text notes for CSV export — no HTML, uses "Field: old → new" format
+    function buildNotesPlain(entry) {
+      const { status, rowA, rowB, headers, keyCols } = entry;
+      const cols   = headers || lastHeaders;
+      const keySet = new Set(keyCols || [cols[0]]);
+
+      if (status === 'added')   return `New record in B (line ${rowB._lineNumber})`;
+      if (status === 'removed') return `Removed from B (was line ${rowA._lineNumber} in A)`;
+      if (status === 'changed') {
+        const diffs = cols
+          .filter(c =>
+            !keySet.has(c) &&
+            (rowA[c] || '').trim().toLowerCase() !== (rowB[c] || '').trim().toLowerCase()
+          )
+          .map(c => {
+            const label  = c.charAt(0).toUpperCase() + c.slice(1);
+            const oldVal = (rowA[c] || '').trim();
+            const newVal = (rowB[c] || '').trim();
+            return `${label}: ${oldVal} -> ${newVal}`;
+          });
+        return diffs.join(' | ');
+      }
+      return 'Unchanged';
+    }
+
+    // ─────────────────────────────────────────────
+    // Export CSV — reflects the current filtered view
+    // Columns: Status, <all data columns>, Notes
+    // ─────────────────────────────────────────────
+    function exportCSV() {
+      if (lastDiffResults.length === 0) {
+        alert('Run a comparison first before exporting.');
+        return;
+      }
+
+      // Honour active filters — export only what the user currently sees
+      const toExport = getFilteredResults(lastDiffResults);
+
+      if (toExport.length === 0) {
+        alert('No rows match the current filter. Clear the filter or change the "Show" selection before exporting.');
+        return;
+      }
+
+      // Use the merged headers from the first result entry
+      const exportHeaders = (toExport[0].headers || lastHeaders);
+
+      // Build header row: Status first, then all data columns, Notes last
+      const headerRow = ['Status', ...exportHeaders.map(h => h.charAt(0).toUpperCase() + h.slice(1)), 'Notes'];
+      const csvRows   = [headerRow.map(h => `"${h}"`).join(',')];
+
+      toExport.forEach(entry => {
+        const { status, rowA, rowB, headers } = entry;
+        const entryHeaders = headers || lastHeaders;
+        const notes        = buildNotesPlain(entry);
+
+        // Status label (capitalised)
+        const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+
+        // For each data column: show the effective value
+        //   added   → B value
+        //   removed → A value
+        //   changed → "oldVal -> newVal" when the field differs, otherwise the shared value
+        //   same    → the shared value
+        const dataCells = entryHeaders.map(c => {
+          const valA = rowA ? (rowA[c] || '').trim() : '';
+          const valB = rowB ? (rowB[c] || '').trim() : '';
+
+          let cell;
+          if (status === 'added') {
+            cell = valB;
+          } else if (status === 'removed') {
+            cell = valA;
+          } else if (status === 'changed') {
+            cell = valA.toLowerCase() !== valB.toLowerCase()
+              ? `${valA} -> ${valB}`
+              : valA;
+          } else {
+            cell = valA;
+          }
+          return `"${cell.replace(/"/g, '""')}"`;
+        });
+
+        csvRows.push([
+          `"${statusLabel}"`,
+          ...dataCells,
+          `"${notes.replace(/"/g, '""')}"`,
+        ].join(','));
+      });
+
+      // Generate filename that reflects any active filter
+      const showFilter = document.getElementById('show-select').value;
+      const suffix     = showFilter !== 'all' ? `-${showFilter}` : '';
+      const filename   = `acl-diff${suffix}.csv`;
+
+      const blob = new Blob(['\uFEFF' + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ─────────────────────────────────────────────
+    // Tab switching
+    // ─────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function () {
+
+      // ── Tab switching ──
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabContents = {
+        'diff':         document.getElementById('tab-diff'),
+        'side-by-side': document.getElementById('tab-side-by-side'),
+        'summary':      document.getElementById('tab-summary'),
+      };
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.dataset.tab;
+          Object.entries(tabContents).forEach(([key, el]) => {
+            el.style.display = key === target ? '' : 'none';
+          });
+        });
+      });
+
+      // ── Key selector panel toggle ──
+      const ksSelectorToggle = document.getElementById('key-selector-toggle');
+      const ksSelectorBody   = document.getElementById('key-selector-body');
+      const ksChevron        = document.getElementById('ks-chevron');
+
+      function toggleKeySelector() {
+        const isOpen = ksSelectorBody.classList.toggle('open');
+        ksChevron.classList.toggle('open', isOpen);
+        ksSelectorToggle.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      ksSelectorToggle.addEventListener('click', toggleKeySelector);
+      ksSelectorToggle.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleKeySelector(); }
+      });
+
+      // ── Key selector action buttons ──
+      document.getElementById('ks-select-all').addEventListener('click', () => {
+        document.querySelectorAll('#key-cols-list input[type="checkbox"]').forEach(cb => { cb.checked = true; });
+        _syncActiveLabel(lastHeaders);
+      });
+
+      document.getElementById('ks-select-none').addEventListener('click', () => {
+        const cbs = [...document.querySelectorAll('#key-cols-list input[type="checkbox"]')];
+        // Keep at least the first one and "name" checked (default composite key)
+        cbs.forEach((cb, i) => { cb.checked = (i === 0 || cb.value.toLowerCase() === 'name'); });
+        _syncActiveLabel(lastHeaders);
+      });
+
+      document.getElementById('ks-reset').addEventListener('click', () => {
+        const cbs = [...document.querySelectorAll('#key-cols-list input[type="checkbox"]')];
+        // Reset to default: first column + "name" column (composite key)
+        cbs.forEach((cb, i) => { cb.checked = (i === 0 || cb.value.toLowerCase() === 'name'); });
+        _syncActiveLabel(lastHeaders);
+      });
+
+      // ── Filter / show controls — re-render on change ──
+
+      // Helper: set the active filter in both the dropdown and the stat cards,
+      // then re-render the table from the already-computed lastDiffResults.
+      function applyFilter(value) {
+        const sel = document.getElementById('show-select');
+        if (sel) sel.value = value;
+        document.querySelectorAll('.stat-card[data-filter]').forEach(card => {
+          card.classList.toggle('active-filter', card.dataset.filter === value);
+        });
+        if (lastDiffResults.length) renderDiffTable(lastDiffResults);
+      }
+
+      // Stat card clicks — each card filters to its own category;
+      // clicking the active card again resets to "all".
+      document.querySelectorAll('.stat-card[data-filter]').forEach(card => {
+        card.addEventListener('click', () => {
+          const isActive = card.classList.contains('active-filter');
+          applyFilter(isActive ? 'all' : card.dataset.filter);
+        });
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+        });
+      });
+
+      // Load More button — appends the next PAGE_SIZE rows without re-filtering
+      document.getElementById('btn-load-more').addEventListener('click', () => {
+        if (lastDiffResults.length) renderDiffTable(lastDiffResults, true);
+      });
+
+      // Debounced text filter — clears stat-card highlight (free-text overrides category)
+      const debouncedRender = debounce(() => {
+        if (!lastDiffResults.length) return;
+        document.querySelectorAll('.stat-card[data-filter]')
+          .forEach(c => c.classList.remove('active-filter'));
+        renderDiffTable(lastDiffResults);
+      }, 200);
+
+      document.getElementById('filter-input').addEventListener('input', debouncedRender);
+
+      // Show-select dropdown — keep stat cards in sync
+      document.getElementById('show-select').addEventListener('change', function () {
+        if (!lastDiffResults.length) return;
+        document.querySelectorAll('.stat-card[data-filter]').forEach(card => {
+          card.classList.toggle('active-filter', card.dataset.filter === this.value);
+        });
+        renderDiffTable(lastDiffResults);
+      });
+
+      // ── Button wiring ──
+      document.getElementById('btn-compare').addEventListener('click', runCompare);
+      document.getElementById('btn-export').addEventListener('click', exportCSV);
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        document.getElementById('acl-a').value = '';
+        document.getElementById('acl-b').value = '';
+        document.getElementById('diff-tbody').innerHTML = '';
+
+        // Reset table visibility to initial state
+        const wrapper = document.getElementById('diff-table-wrapper');
+        const footer  = document.getElementById('table-footer');
+        const prompt  = document.getElementById('results-prompt');
+        const empty   = document.getElementById('empty-state');
+        if (wrapper) wrapper.style.display = 'none';
+        if (footer)  footer.style.display  = 'none';
+        if (prompt)  prompt.style.display  = 'none';
+        if (empty) {
+          empty.style.display = '';
+          empty.querySelector('p').innerHTML =
+            'Paste ACL rules into both panels above, then click <strong>Compare ACLs</strong>.';
+        }
+
+        // Reset stat cards
+        ['stat-added','stat-removed','stat-changed','stat-same'].forEach(id => {
+          document.getElementById(id).textContent = '—';
+        });
+        document.querySelectorAll('.stat-card[data-filter]')
+          .forEach(c => c.classList.remove('active-filter'));
+
+        // Reset show-select and filter-input
+        const sel = document.getElementById('show-select');
+        if (sel) sel.value = 'all';
+        const fi = document.getElementById('filter-input');
+        if (fi) fi.value = '';
+
+        // Reset pagination state
+        _currentFiltered = [];
+        _renderedCount   = 0;
+
+        document.getElementById('sbs-a').textContent = '(no content yet)';
+        document.getElementById('sbs-b').textContent = '(no content yet)';
+        document.getElementById('summary-text').textContent = 'Run a comparison to see the summary here.';
+        lastDiffResults = [];
+
+        // Reset key selector
+        _keySelectorPopulated = false;
+        selectedKeyCols = [];
+        const ksList = document.getElementById('key-cols-list');
+        if (ksList) { ksList.innerHTML = ''; ksList.style.display = 'none'; }
+        const ksPlaceholder = document.getElementById('ks-placeholder');
+        if (ksPlaceholder) ksPlaceholder.style.display = '';
+        const ksActions = document.getElementById('ks-actions');
+        if (ksActions) ksActions.style.display = 'none';
+        const ksActive = document.getElementById('ks-active-display');
+        if (ksActive) ksActive.textContent = '—';
+        updateCounts('acl-a', 'line-count-a', 'rule-count-a');
+        updateCounts('acl-b', 'line-count-b', 'rule-count-b');
+      });
+
+      document.getElementById('btn-clear-a').addEventListener('click', () => {
+        document.getElementById('acl-a').value = '';
+        updateCounts('acl-a', 'line-count-a', 'rule-count-a');
+      });
+
+      document.getElementById('btn-clear-b').addEventListener('click', () => {
+        document.getElementById('acl-b').value = '';
+        updateCounts('acl-b', 'line-count-b', 'rule-count-b');
+      });
+
+      document.getElementById('btn-swap').addEventListener('click', () => {
+        const taA = document.getElementById('acl-a');
+        const taB = document.getElementById('acl-b');
+        [taA.value, taB.value] = [taB.value, taA.value];
+        updateCounts('acl-a', 'line-count-a', 'rule-count-a');
+        updateCounts('acl-b', 'line-count-b', 'rule-count-b');
+      });
+
+      document.getElementById('btn-load-sample-a').addEventListener('click', () => {
+        document.getElementById('acl-a').value = SAMPLE_A;
+        updateCounts('acl-a', 'line-count-a', 'rule-count-a');
+      });
+
+      document.getElementById('btn-load-sample-b').addEventListener('click', () => {
+        document.getElementById('acl-b').value = SAMPLE_B;
+        updateCounts('acl-b', 'line-count-b', 'rule-count-b');
+      });
+
+      // ── Init counters ──
+      updateCounts('acl-a', 'line-count-a', 'rule-count-a');
+      updateCounts('acl-b', 'line-count-b', 'rule-count-b');
+
+      // ── File upload wiring ──
+      // Generic helper: wire a file input to a textarea + filename label
+      function wireFileUpload(inputId, textareaId, nameId, lineCountId, ruleCountId) {
+        const fileInput = document.getElementById(inputId);
+        const textarea  = document.getElementById(textareaId);
+        const nameEl    = document.getElementById(nameId);
+
+        // Handle file chosen via the input
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files[0];
+          if (!file) return;
+          loadFile(file, textarea, nameEl, lineCountId, ruleCountId);
+          // Reset so the same file can be re-selected after a clear
+          fileInput.value = '';
+        });
+
+        // Drag-and-drop directly onto the textarea
+        textarea.addEventListener('dragover', e => {
+          e.preventDefault();
+          textarea.classList.add('drag-over');
+        });
+
+        textarea.addEventListener('dragleave', () => {
+          textarea.classList.remove('drag-over');
+        });
+
+        textarea.addEventListener('drop', e => {
+          e.preventDefault();
+          textarea.classList.remove('drag-over');
+          const file = e.dataTransfer.files[0];
+          if (!file) return;
+          loadFile(file, textarea, nameEl, lineCountId, ruleCountId);
+        });
+      }
+
+      // Read a File object and populate the textarea
+      function loadFile(file, textarea, nameEl, lineCountId, ruleCountId) {
+        // Only accept CSV / plain-text files
+        const allowed = ['text/csv', 'text/plain', 'application/vnd.ms-excel'];
+        if (!allowed.includes(file.type) && !file.name.match(/\.(csv|txt)$/i)) {
+          alert(`"${file.name}" doesn't look like a CSV or text file. Please upload a .csv or .txt file.`);
+          return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = e => {
+          textarea.value = e.target.result;
+          // Update filename label
+          nameEl.textContent = file.name;
+          nameEl.classList.add('has-file');
+          // Refresh rule counters
+          updateCounts(textarea.id, lineCountId, ruleCountId);
+        };
+
+        reader.onerror = () => {
+          alert(`Failed to read "${file.name}". Please try again.`);
+        };
+
+        reader.readAsText(file);
+      }
+
+      wireFileUpload('file-input-a', 'acl-a', 'upload-name-a', 'line-count-a', 'rule-count-a');
+      wireFileUpload('file-input-b', 'acl-b', 'upload-name-b', 'line-count-b', 'rule-count-b');
+
+      // Reset filename labels when a panel is cleared
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        resetUploadLabel('upload-name-a');
+        resetUploadLabel('upload-name-b');
+      });
+      document.getElementById('btn-clear-a').addEventListener('click', () => resetUploadLabel('upload-name-a'));
+      document.getElementById('btn-clear-b').addEventListener('click', () => resetUploadLabel('upload-name-b'));
+
+      function resetUploadLabel(id) {
+        const el = document.getElementById(id);
+        el.textContent = 'No file chosen';
+        el.classList.remove('has-file');
+      }
+
+    }); // end DOMContentLoaded
+  </script>
+
+</body>
+</html>

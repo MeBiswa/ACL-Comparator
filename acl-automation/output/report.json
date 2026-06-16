@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-06-08T04:30:12.250Z",
+  "inputOld": "C:\\Users\\Z0326731\\Downloads\\ResultsTable~plmmaster~20260527_1651IST.csv",
+  "inputNew": "C:\\Users\\Z0326731\\Downloads\\ResultsTable~plmmaster~20260527_1652IST.csv",
+  "keyColumns": [
+    "container name",
+    "organization name",
+    "role/group"
+  ],
+  "summary": {
+    "added": 21015,
+    "removed": 21150,
+    "changed": 0,
+    "unchanged": 0,
+    "total": 42165
+  }
+}
